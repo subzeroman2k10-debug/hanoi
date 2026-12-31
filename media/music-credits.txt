@@ -1,0 +1,11 @@
+HANOI STORY - MUSIC CREDITS
+
+Fryderyk Chopin (1810-1849), public domain compositions:
+  Nocturne in E-flat, Op. 9 No. 2 / Nocturne in C-sharp minor, Op. posth. / Berceuse, Op. 57
+  Preludes Op. 28 Nos. 7, 15 ("Raindrop") and 20 / Polonaise Op. 53 ("Heroic")
+Performances: human key-by-key recordings from the MAESTRO dataset v3.0.0 (Google Magenta and the
+  International Piano-e-Competition), licence CC BY-NC-SA 4.0: non-commercial use only, with credit,
+  shared under the same licence. Re-played here on a sampled piano, with the volume lightly evened out.
+Original pieces by Claude for Hanoi Story: Nocturne for a returned sword / Star of Literature / City nocturne
+Piano samples: Salamander Grand Piano by Alexander Holm, licence CC BY 3.0 (filtered, pitch-shifted, mixed).
+Background sounds: made in code for Hanoi Story.
