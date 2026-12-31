@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Hà Nội kể chuyện</title>
+<meta name="description" content="Bay trên Hồ Gươm lúc hoàng hôn cùng rồng vàng, bấm vào một nơi để xem phim 3D ngắn và nghe câu chuyện của nơi đó. An interactive 3D Hanoi with short films, stories and Chopin.">
+<meta property="og:title" content="Hà Nội kể chuyện"><meta property="og:type" content="website"><meta property="og:url" content="https://hanoi.ndb7.space/"><meta property="og:image" content="https://hanoi.ndb7.space/media/drone-1.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23143c3f' stroke='%23d9ab4e' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d9ab4e'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--ground:#143c3f;--ground-deep:#0e2d32;--roof:#2f6562;--water:#1d5a66;--gold:#d9ab4e;--gold-soft:#a98744;--shell:#eef0e2;--shell-dim:#b9c9bf;--lacquer:#c8412b;
+--serif:"Palatino Linotype","Book Antiqua",Palatino,"Noto Serif",Georgia,serif;--sans:"Segoe UI","Helvetica Neue",Arial,"Noto Sans",sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ground);color:var(--shell);font:16px/1.6 var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--shell);outline-offset:4px}
+.map{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
+.board{position:relative;flex:none;width:max(100vw,160vh);aspect-ratio:16/10}
+.board svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.masthead{position:fixed;left:clamp(20px,3vw,48px);top:clamp(16px,3vw,40px);z-index:3;max-width:min(24rem,60vw);pointer-events:none}
+.masthead h1{font:400 clamp(2rem,3.7vw,3.5rem)/1.02 var(--serif);margin:0 0 .5rem;text-wrap:balance}
+.masthead p{margin:0;color:var(--shell-dim);max-width:19rem}
+.masthead button{pointer-events:auto;margin-top:1rem;border:1px solid var(--gold);border-radius:4px;background:var(--gold);color:var(--ground-deep);padding:.5rem 1.1rem;font:400 1.1rem/1.3 var(--serif)}
+.masthead button:hover{background:var(--shell);border-color:var(--shell)}
+.mbtn{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.masthead .mbtn button{margin:0}
+.masthead button.alt{background:#0e2d32d0;color:var(--shell);border-color:var(--gold-soft)}.masthead button.alt:hover{background:var(--shell);color:var(--ground-deep)}
+.credits{position:fixed;right:clamp(16px,3vw,48px);bottom:clamp(16px,3vw,40px);z-index:4;max-width:min(26rem,calc(100vw - 32px));font-size:.88rem;line-height:1.5}
+.credits summary{list-style:none;cursor:pointer;width:max-content;margin-left:auto;border:1px solid var(--gold-soft);border-radius:4px;background:#0e2d32d0;padding:.35rem .8rem;color:var(--shell-dim)}.credits summary::-webkit-details-marker{display:none}
+.credits summary:hover{background:var(--gold);color:var(--ground-deep)}
+.credits div{background:#0e2d32f2;border-left:3px solid var(--gold);padding:.9rem 1.1rem;margin-bottom:.5rem}.credits[open]{display:flex;flex-direction:column-reverse}.credits p{margin:0 0 .5rem}.credits a{color:var(--gold)}
+.sky{position:fixed;inset:0;overflow:hidden;background:#1a2038;display:none}
+.lens{position:absolute;inset:0;transition:transform 1.3s cubic-bezier(.45,0,.25,1)}
+.lens img,.lens video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:8% 50%}
+.sky::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(35deg,#0b1d2be0 0,#0b1d2b99 16%,#0b1d2b00 38%),linear-gradient(0deg,#0b1d2b80 0,#0b1d2b00 20%),linear-gradient(180deg,#0b1d2b59 0,#0b1d2b00 14%)}
+.pins{position:absolute;inset:0;z-index:2;transition:opacity .4s}
+.pin{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.pin span{position:absolute;bottom:var(--h);left:0;transform:translateX(-50%);white-space:nowrap;padding:.32rem .85rem .38rem;background:#0e2d32e0;border:1px solid var(--gold);border-radius:4px;font:400 clamp(.95rem,1.15vw,1.25rem)/1.25 var(--serif);transition:background .2s,color .2s,transform .3s}
+.pin::before{content:"";position:absolute;left:-.5px;bottom:0;width:1px;height:var(--h);background:linear-gradient(0deg,#d9ab4e,#d9ab4e88)}
+.pin::after{content:"";position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--shell);box-shadow:0 0 0 3px #d9ab4ecc,0 0 18px 5px #f2c46a99}
+.pin:hover span,.pin:focus-visible span{background:var(--gold);color:var(--ground-deep);transform:translateX(-50%) translateY(-3px)}
+.pin:focus-visible{outline:0}.pin:focus-visible span{outline:3px solid var(--shell);outline-offset:3px}
+.pin.seen span{border-color:var(--lacquer)}
+.pin.pearl::before{display:none}.pin.pearl::after{left:-1.05vw;top:-1.05vw;width:2.1vw;height:2.1vw;background:radial-gradient(circle at 35% 30%,#fff7e2,#f0c777 45%,#a8662a);box-shadow:0 0 1.6vw .4vw #f2c46a88;animation:glow 3.4s ease-in-out infinite}
+.pin.pearl span{opacity:0;transition:opacity .25s,background .2s}.pin.pearl:hover span,.pin.pearl:focus-visible span,.pin.pearl.seen span{opacity:1}
+.pin.live::after{display:none!important}.pin.live span{opacity:1}.pin.live i{width:15vw;height:9vw;left:-7.5vw!important;top:-4.5vw!important;right:auto!important;bottom:auto!important}
+.pin.pearl i{position:absolute;inset:-1.6vw;border-radius:50%}
+.aloft .sky{display:block}.aloft .map{visibility:hidden}.aloft .masthead{top:auto;bottom:clamp(16px,3vw,40px);max-width:min(34rem,60vw)}.aloft .masthead h1{font-size:clamp(1.8rem,3vw,2.9rem)}.aloft .masthead p{color:var(--shell);max-width:none}
+.lang{position:fixed;right:clamp(16px,3vw,48px);top:clamp(16px,3vw,40px);z-index:12;display:flex;border:1px solid var(--gold-soft);border-radius:4px;background:var(--ground-deep)}
+.lang button{padding:.4rem .8rem;color:var(--shell-dim)}
+.lang button[aria-pressed=true]{background:var(--gold);color:var(--ground-deep)}
+.player{position:fixed;right:clamp(16px,3vw,48px);top:calc(clamp(16px,3vw,40px) + 3.1rem);z-index:12;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem;max-width:21rem}
+.player button{border:1px solid var(--gold-soft);border-radius:4px;background:var(--ground-deep);padding:.35rem .8rem;color:var(--shell-dim)}
+.player button:hover{color:var(--ground-deep);background:var(--gold)}
+.player span{flex-basis:100%;order:3;text-align:right;font:italic 1rem/1.35 var(--serif);color:var(--shell);text-shadow:0 0 6px var(--ground-deep),0 0 12px var(--ground-deep)}
+.player [hidden]{display:none}
+.spot{position:absolute;transform:translate(-50%,-50%);width:9.2%;text-align:center;z-index:2}
+.spot .ring{display:block;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:.22vw solid var(--gold);box-shadow:0 0 0 .3vw var(--ground),0 0 0 .38vw var(--gold-soft);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .2s}
+.spot img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.spot b{display:block;margin:.75em -22% 0;text-wrap:balance;font:400 clamp(.86rem,1.12vw,1.25rem)/1.2 var(--serif);text-shadow:0 0 6px var(--ground),0 0 6px var(--ground),0 0 12px var(--ground)}
+.spot:hover .ring,.spot:focus-visible .ring{transform:scale(1.09);border-color:var(--shell)}
+.spot:hover img,.spot:focus-visible img{transform:scale(1.14)}
+.spot:focus-visible{outline:0}
+.spot.seen .ring{border-color:var(--lacquer)}
+.spot.pearl{width:3.1%}
+.spot.pearl .ring{border:0;background:radial-gradient(circle at 35% 30%,#fff7e2,#f0c777 45%,#a8662a);box-shadow:0 0 1.4vw .3vw #f2c46a88;animation:glow 3.4s ease-in-out infinite}
+.spot.pearl img{display:none}.spot.pearl b{opacity:0;transition:opacity .25s;margin-inline:-160%}
+.spot.pearl:hover b,.spot.pearl:focus-visible b,.spot.pearl.seen b{opacity:1}
+@keyframes glow{50%{box-shadow:0 0 2.6vw .9vw #f2c46a55}}
+.stage{position:fixed;inset:0;z-index:10;background:#061a1e;visibility:hidden;clip-path:circle(0 at var(--x,50%) var(--y,50%));transition:clip-path .75s cubic-bezier(.6,0,.2,1),visibility 0s .75s}
+.stage.open{visibility:visible;clip-path:circle(150% at var(--x,50%) var(--y,50%));transition:clip-path 1s cubic-bezier(.4,0,.2,1)}
+.stage video,.stage .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage .still{opacity:0;transition:opacity .7s}
+.stage .still.on{opacity:1}
+.back{display:none!important}
+.stage .still.drift{animation:drift 14s ease-out forwards}
+@keyframes drift{to{transform:scale(1.09)}}
+.card{position:absolute;left:clamp(16px,3vw,48px);bottom:clamp(16px,3vw,44px);width:min(27rem,calc(100vw - 32px));max-height:calc(100vh - 8rem);overflow:auto;background:#0e2d32e8;border-left:3px solid var(--gold);padding:1.4rem 1.6rem 1.3rem}
+.card h2{font:400 clamp(1.6rem,2.4vw,2.3rem)/1.1 var(--serif);margin:0 0 .8rem;text-wrap:balance}
+.card dl{display:flex;flex-wrap:wrap;gap:.3rem 1.8rem;margin:0 0 .9rem}
+.card dt{font-size:.82rem;color:var(--shell-dim)}
+.card dd{margin:0;color:var(--gold);font:400 1.15rem/1.3 var(--serif)}
+.card p{margin:0 0 .7rem;text-wrap:pretty}
+.card .note{font-size:.86rem;line-height:1.5;color:var(--shell-dim)}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.acts button{border:1px solid var(--gold-soft);border-radius:4px;padding:.4rem .85rem}
+.acts button:hover{background:var(--gold);color:var(--ground-deep)}
+.acts button[aria-pressed=true]{background:#ffffff1f;border-color:var(--shell)}
+.close{position:absolute;left:clamp(16px,3vw,48px);top:clamp(16px,3vw,40px);background:#0e2d32e8;border:1px solid var(--gold-soft);border-radius:4px;padding:.5rem 1rem}
+.close:hover{background:var(--gold);color:var(--ground-deep)}
+.step{position:absolute;right:clamp(16px,3vw,48px);bottom:clamp(16px,3vw,44px);display:flex;gap:.5rem}
+.step button{background:#0e2d32e8;border:1px solid var(--gold-soft);border-radius:4px;padding:.5rem 1rem;max-width:15rem}
+.step button:hover{background:var(--gold);color:var(--ground-deep)}
+.stage.quiet .card,.stage.quiet .step{opacity:0;pointer-events:none}
+.card,.step{transition:opacity .5s}
+@media (min-aspect-ratio:2/1) and (min-width:761px){
+ .stage video,.stage .still{width:calc(100vh*16/9);left:calc(50% - 100vh*8/9);right:auto;-webkit-mask-image:linear-gradient(90deg,#0000 0,#000 5%,#000 95%,#0000 100%);mask-image:linear-gradient(90deg,#0000 0,#000 5%,#000 95%,#0000 100%)}
+ .stage .back{display:block!important;position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(34px) brightness(.62)}
+}
+@media (max-width:760px),(max-aspect-ratio:1/1){
+ html{overflow-x:clip}body{overflow:visible;overflow-x:clip;height:auto}
+ .player{right:auto!important;top:auto!important}
+ .map{position:static;display:block;overflow:visible}
+ .board{width:auto;aspect-ratio:auto;display:grid;grid-template-columns:1fr 1fr;gap:1.8rem 1.2rem;padding:1.4rem 20px 3rem}
+ .board svg{position:fixed;z-index:-1;opacity:.35;width:auto;height:100%;left:50%;transform:translateX(-50%)}
+ .masthead{position:static;padding:20px 20px 0;max-width:none;pointer-events:auto}
+ .masthead,.aloft .masthead{position:relative!important;left:0!important;bottom:auto!important;z-index:1;padding-top:68px!important}
+ .sky{display:none!important}.aloft .map{visibility:visible}.aloft .masthead{position:static;max-width:none}#view{display:none}
+ .player{position:relative!important;z-index:1}.credits{position:relative;right:auto;bottom:auto;margin:0 20px 2.5rem}.credits summary{margin-left:0}.credits[open]{display:block}.credits div{margin:.5rem 0 0}
+ .lang{position:absolute}.player{position:static;max-width:none;justify-content:flex-start;padding:12px 20px 0}.player span{text-align:left}
+ .spot,.spot.pearl{position:relative;left:auto!important;top:auto!important;transform:none;width:auto}
+ .spot .ring{border-width:3px;box-shadow:none}.spot b,.spot.pearl b{margin-inline:0;opacity:1;font-size:1rem}
+ .spot.pearl .ring{width:44%;margin:28% auto}
+ .stage video,.stage .still{height:56.25vw;bottom:auto;top:4.6rem}
+ .card{left:0;right:0;width:auto;top:calc(56.25vw + 4.6rem);bottom:5.6rem;max-height:none;border-left:0;border-top:3px solid var(--gold);background:var(--ground-deep)}
+ .stage.tall video{height:min(140vw,58vh);object-position:50% 40%}.stage.tall .card{top:calc(min(140vw,58vh) + 4.6rem)}
+ .step{left:16px;right:16px;bottom:12px;justify-content:space-between}
+ .stage.quiet .card,.stage.quiet .step{opacity:1;pointer-events:auto}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition-duration:.01s!important}}
+@media (max-height:500px) and (orientation:landscape){.pin span{font-size:.7rem;padding:.12rem .45rem .16rem}.pin{margin-top:0}}
+</style>
+</head>
+<body>
+<header class="masthead"><h1 id="t1"></h1><p id="t2"></p><div class="mbtn"><button id="tour"></button><button id="view" class="alt"></button></div></header>
+<div class="lang" role="group" aria-label="Ngôn ngữ / Language"><button data-l="vi">Tiếng Việt</button><button data-l="en">English</button></div>
+<div class="player"><span id="now" aria-live="polite"></span><button id="skip"></button><button id="sound" aria-pressed="true"></button></div>
+<div class="sky" id="sky"><div class="lens" id="lens"><img id="dposter" src="media/drone-1.jpg" alt=""><video id="drone" muted loop playsinline preload="auto"></video></div><div class="pins" id="pins"></div></div>
+<main class="map"><div class="board" id="board">
+<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="art"></svg>
+</div></main>
+<details class="credits"><summary id="cr"></summary><div>
+<p id="crt"></p>
+<p>Fryderyk Chopin: Nocturnes Op. 9 No. 2 and C-sharp minor, Op. posth.; Berceuse Op. 57; Preludes Op. 28 Nos. 7, 15 and 20; Polonaise Op. 53. Performances from the <a href="https://magenta.tensorflow.org/datasets/maestro" target="_blank" rel="noopener">MAESTRO dataset v3.0.0</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>, replayed on sampled piano with levels evened out.</p>
+<p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, ODbL.</p>
+<p>Piano: Salamander Grand Piano by Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, filtered, pitch-shifted and mixed.</p>
+<p>Scanned trees, stone, plaster and objects: <a href="https://polyhaven.com" target="_blank" rel="noopener">Poly Haven</a>. People are based on the Blender Studio human base meshes. Both CC0.</p></div></details>
+<section class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="ct" inert>
+<img class="back" id="back" alt=""><video id="vid" muted loop playsinline preload="auto"></video><img class="still" id="still" alt="">
+<button class="close" id="close"></button>
+<article class="card"><h2 id="ct"></h2><dl id="cf"></dl><div id="cb"></div><div class="acts" id="acts"></div></article>
+<nav class="step"><button id="prev"></button><button id="next"></button></nav>
+</section>
+<script src="media/drone.js"></script>
+<script>
+const UI={vi:{t:'Hà Nội kể chuyện',s:'Bấm vào một nơi để xem phim ngắn và nghe câu chuyện của nơi đó.',close:'Về bản đồ',film:'Phim',again:'Xem lại phim',still:'Ảnh',on:'Tắt nhạc',off:'Bật nhạc',skip:'Bài tiếp',tour:'Đi một vòng Hà Nội',sky:'Nhìn từ trên cao',map:'Xem bản đồ',cr:'Nguồn và bản quyền',crt:'Phim, bản đồ và ba bản nhạc Dạ khúc cho thanh gươm đã trả, Sao Khuê, Dạ khúc phố đêm được làm riêng cho trang này cùng Claude. Đường phố, nhà cửa và mặt hồ trong cảnh bay dựng theo bản đồ thật; các địa danh được phóng to hơn, vài nơi được kéo lại gần hồ.',stop:'Dừng, về bản đồ'},
+en:{t:'Hanoi tells its stories',s:'Click a place to watch a short film and read the story behind it.',close:'Back to the map',film:'Film',again:'Watch again',still:'Picture',on:'Turn sound off',off:'Turn sound on',skip:'Next piece',tour:'Take the full tour',sky:'See it from above',map:'See the map',cr:'Credits',crt:'The films, the map and three of the pieces (Nocturne for a returned sword, Star of literature, City nocturne) were made for this page with Claude. The streets, houses and lake in the flight follow the real map; the landmarks are made larger, and a few are pulled closer to the lake.',stop:'Stop and go to the map'}};
+const P=[
+{id:'turtle',x:61.5,y:70,n:3,vi:['Tháp Rùa',[['Xây năm','1886'],['Cao','8,8 m']],['Truyền thuyết kể rằng sau khi đánh tan giặc Minh, vua Lê Lợi đang dạo thuyền trên hồ Lục Thủy thì Rùa Vàng nổi lên xin lại gươm thần. Vua trao gươm, rùa ngậm lấy rồi lặn xuống. Từ đó hồ mang tên Hoàn Kiếm, nghĩa là trả gươm.','Ngọn tháp nhỏ trên gò Rùa ra đời hơn bốn thế kỷ sau, với cửa vòm kiểu Gothic châu Âu và mái cong kiểu Việt.']],
+en:['Turtle Tower',[['Built','1886'],['Height','8.8 m']],['Legend says that after driving out the Ming army, King Lê Lợi was boating on the lake when a golden turtle rose and asked for the magic sword back. The king gave it up, and the turtle took it down into the water. The lake has been called Hoàn Kiếm, the Returned Sword, ever since.','The little tower came more than four centuries later, with European Gothic arches below and curved Vietnamese roofs above.']]},
+{id:'thehuc',x:69.5,y:51,n:2,vi:['Cầu Thê Húc và đền Ngọc Sơn',[['Dựng cầu','1865'],['Nhịp cầu','15']],['Nhà nho Nguyễn Văn Siêu cho bắc cầu năm 1865, khi ông tu sửa đền Ngọc Sơn. Tên Thê Húc nghĩa là nơi ánh ban mai đậu lại.','Cầu cong sơn đỏ dẫn từ bờ hồ ra đảo Ngọc, qua lầu Đắc Nguyệt để vào đền.']],
+en:['Thê Húc Bridge and Ngọc Sơn Temple',[['Bridge built','1865'],['Spans','15']],['The scholar Nguyễn Văn Siêu had the bridge built in 1865 while restoring the temple. Its name means the place where the morning light comes to rest.','The red arch leads from the shore to Jade Island, through the Moon Gate and into the temple.']]},
+{id:'pen',x:81.5,y:68,n:1,vi:['Tháp Bút và Đài Nghiên',[['Dựng năm','1865'],['Số tầng','5']],['Ngọn bút đá của Nguyễn Văn Siêu hướng thẳng lên trời, trên thân khắc ba chữ Tả Thanh Thiên: viết lên trời xanh. Bên cạnh là nghiên mực đá hình nửa quả đào, do ba chú cóc đội.','Tương truyền vào một ngày trong năm, bóng ngọn bút chấm đúng vào lòng nghiên.'],'Có tài liệu ghi năm 1864.'],
+en:['Pen Tower and Ink Slab',[['Built','1865'],['Tiers','5']],['Nguyễn Văn Siêu’s stone brush points straight up, carved with three characters that mean “writing on the blue sky”. Beside it, three toads carry a stone ink slab shaped like half a peach.','The story goes that on one day of the year, the shadow of the brush dips exactly into the ink.'],'Some sources give 1864.']},
+{id:'oldquarter',x:59.5,y:37,n:2,vi:['Phố cổ',[['Mặt tiền nhà ống','2 đến 4 m']],['Nhiều phố mang tên món hàng từng bán ở đó, bắt đầu bằng chữ Hàng. Nhà ống ở đây hẹp mặt tiền nhưng rất sâu, tầng dưới buôn bán, tầng trên để ở.','Con phố trong phim lấy cảm hứng từ Hàng Mã, phố của đèn lồng và đồ giấy.']],
+en:['The Old Quarter',[['Width of a tube house','2 to 4 m']],['Many streets are named after what they once sold, each beginning with the word Hàng, meaning goods. The tube houses are narrow in front but very deep, with a shop below and the family above.','The street in the film is inspired by Hàng Mã, the street of lanterns and paper goods.']]},
+{id:'cathedral',x:49.5,y:59.5,n:2,vi:['Nhà thờ Lớn',[['Khánh thành','Giáng sinh 1886'],['Tháp chuông','31,5 m']],['Nhà thờ Chính tòa Thánh Giuse khởi công năm 1884 dưới thời giám mục Puginier, theo kiểu tân Gothic với hai tháp chuông và cửa sổ hoa hồng. Công trình dài 64,5 m, rộng 20,5 m.','Trước đó, mảnh đất này thuộc về chùa Báo Thiên, dựng từ thời Lý.'],'Có nguồn ghi lễ khánh thành vào Giáng sinh 1887.'],
+en:['St Joseph’s Cathedral',[['Opened','Christmas 1886'],['Bell towers','31.5 m']],['Work began in 1884 under Bishop Puginier, in neo-Gothic style with twin bell towers and a rose window. The building is 64.5 m long and 20.5 m wide.','The land once belonged to Báo Thiên pagoda, founded under the Lý dynasty.'],'Some sources say it opened at Christmas 1887.']},
+{id:'longbien',x:79.5,y:27,n:2,vi:['Cầu Long Biên',[['Khánh thành','28/2/1902'],['Dài','2.290 m']],['Khởi công năm 1898, cầu do hãng Daydé & Pillé của Pháp xây cùng hơn 3.000 thợ người Việt. Lúc đầu cầu mang tên toàn quyền Doumer, đến năm 1945 mới đổi thành Long Biên.','Bị ném bom nhiều lần trong chiến tranh rồi được sửa lại, cầu vẫn đưa tàu hỏa, xe máy và người đi bộ qua sông Hồng.'],'Nhiều người tin cầu do Eiffel thiết kế, nhưng tư liệu cho thấy không phải.'],
+en:['Long Biên Bridge',[['Opened','28 Feb 1902'],['Length','2,290 m']],['Begun in 1898, it was built by the French firm Daydé & Pillé with more than 3,000 Vietnamese workers. It was first named after Governor-General Doumer and became Long Biên in 1945.','Bombed many times in the war and repaired each time, it still carries trains, motorbikes and walkers over the Red River.'],'Many people believe Eiffel designed it, but the records say otherwise.']},
+{id:'khuevan',x:35.5,y:69,n:2,vi:['Khuê Văn Các, Văn Miếu',[['Dựng gác','1805'],['Lập Văn Miếu','1070'],['Bia tiến sĩ','82']],['Tổng trấn Nguyễn Văn Thành dựng gác Khuê Văn năm 1805, đặt theo tên sao Khuê, ngôi sao của văn chương. Bốn cửa sổ tròn tỏa tia như mặt trời, soi xuống giếng Thiên Quang.','Hai bên giếng là 82 tấm bia trên lưng rùa đá, khắc tên những người đỗ tiến sĩ từ năm 1442 đến 1779. Gác là biểu tượng của Hà Nội ngày nay.']],
+en:['Khuê Văn Các, Temple of Literature',[['Pavilion built','1805'],['Temple founded','1070'],['Doctors’ steles','82']],['Governor Nguyễn Văn Thành built the pavilion in 1805 and named it after Khuê, the star of literature. Its four round windows spread rays like the sun and shine down on the Well of Heavenly Clarity.','On both sides stand 82 steles on stone turtles, carved with the names of those who passed the doctoral exams from 1442 to 1779. The pavilion is now the symbol of Hanoi.']]},
+{id:'onepillar',x:32.5,y:44,n:2,vi:['Chùa Một Cột',[['Lập chùa','1049'],['Dựng lại','1955']],['Vua Lý Thái Tông mơ thấy Phật Bà Quan Âm ngồi trên tòa sen, dắt vua lên cùng. Theo giấc mơ ấy, vua cho dựng một ngôi chùa nhỏ như đóa sen trên một cột giữa hồ, gọi là Diên Hựu: phúc lành dài lâu.','Chùa bị đặt mìn phá hủy tháng 9 năm 1954 và được dựng lại năm 1955.']],
+en:['One Pillar Pagoda',[['Founded','1049'],['Rebuilt','1955']],['Emperor Lý Thái Tông dreamed that the bodhisattva Quan Âm sat on a lotus and led him up to join her. So he built a small shrine like a lotus flower, on a single pillar in a pond, and called it Diên Hựu, lasting blessing.','It was blown up in September 1954 and rebuilt in 1955.']]},
+{id:'skyline',x:16.5,y:57,n:2,vi:['Landmark 72 và Lotte',[['Landmark 72','329 m, 2012'],['Lotte','272 m, 2014']],['Landmark 72 từng là tòa nhà cao nhất Việt Nam cho tới khi Landmark 81 ở TP.HCM vượt qua năm 2018, và vẫn cao nhất Hà Nội.','Lotte Center tách làm đôi ở phần trên, gợi hai tà áo dài.'],'Landmark 72 hay được ghi là 350 m; 329 m là số của tổ chức xếp hạng nhà cao tầng quốc tế. Trong phim, hai tòa đứng gần nhau hơn ngoài đời.'],
+en:['Landmark 72 and Lotte',[['Landmark 72','329 m, 2012'],['Lotte','272 m, 2014']],['Landmark 72 was the tallest building in Vietnam until Landmark 81 in Ho Chi Minh City passed it in 2018. It is still the tallest in Hanoi.','Lotte Center splits in two towards the top, like the long panels of an áo dài.'],'Landmark 72 is often listed at 350 m; 329 m is the figure from the international tall-building database. In the film the two stand closer together than in real life.']},
+{id:'dragon',x:58,y:12.5,n:2,pearl:1,vi:['Rồng Thăng Long',[['Dời đô','1010']],['Năm 1010, vua Lý Thái Tổ dời đô từ Hoa Lư về thành Đại La. Tương truyền khi thuyền vua tới nơi, một con rồng vàng hiện lên bay giữa trời, nên vua đặt tên kinh đô mới là Thăng Long: rồng bay lên.','Hơn một nghìn năm sau, thành phố ấy tên là Hà Nội.']],
+en:['The dragon of Thăng Long',[['New capital','1010']],['In 1010 Emperor Lý Thái Tổ moved the capital from Hoa Lư to the citadel of Đại La. The story goes that as he arrived, a golden dragon rose into the sky, so he named the new capital Thăng Long, the ascending dragon.','More than a thousand years later, that city is called Hanoi.']]}];
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';let L='vi',cur=-1,mode='film',timer,touring=false,tourT,shown=0,aloft=false;
+try{L=localStorage.getItem('hn-lang')||'vi'}catch(e){}
+(function art(){let r=7;const R=()=>(r=(r*16807)%2147483647)/2147483647,svg=$('art');
+const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const river=[[690,-40],[770,60],[930,112],[1110,150],[1262,232],[1352,372],[1385,540],[1362,720],[1290,880],[1252,1050]];
+const at=t=>{const n=river.length-1,i=Math.min(n-1,Math.floor(t*n)),u=t*n-i,g=j=>river[Math.max(0,Math.min(n,j))],[a,b,c,d]=[g(i-1),g(i),g(i+1),g(i+2)];return[0,1].map(k=>.5*(2*b[k]+(c[k]-a[k])*u+(2*a[k]-5*b[k]+4*c[k]-d[k])*u*u+(3*b[k]-a[k]-3*c[k]+d[k])*u*u*u))};
+const wide=t=>54+20*Math.sin(t*9);const side=(t,o)=>{const p=at(t),q=at(Math.min(1,t+.004)),p0=at(Math.max(0,t-.004)),dx=q[0]-p0[0],dy=q[1]-p0[1],l=Math.hypot(dx,dy);return[p[0]-dy/l*o,p[1]+dx/l*o]};
+const line=(f,n=160)=>{let d='';for(let i=0;i<=n;i++){const p=f(i/n);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}return d};
+el('path',{d:line(t=>side(t,wide(t)))+line(t=>side(1-t,-wide(1-t))).replace('M','L')+'Z',fill:'#1b545e'});
+for(let i=-9;i<=9;i++){const o=i/9;el('path',{d:line(t=>side(t,wide(t)*o*.96+3.2*Math.sin(t*70+i*1.3))),fill:'none',stroke:'#d9ab4e','stroke-width':Math.abs(i)==9?3:1.1,opacity:Math.abs(i)==9?.95:.30+.35*R()})}
+const lakes=[['M470 92C540 40 640 78 652 150 662 214 610 226 596 270 580 318 520 330 470 300 420 268 396 226 420 180 436 146 438 116 470 92Z',540,195],['M905 545C965 500 1080 505 1118 560 1150 612 1128 720 1096 778 1060 838 960 842 912 790 866 736 852 594 905 545Z',1005,670],['M392 412C424 396 452 410 452 436 452 462 420 470 396 458 374 446 372 422 392 412Z',412,435]];
+for(const[d,cx,cy]of lakes){el('path',{d,fill:'#1d5a66',stroke:'#d9ab4e','stroke-width':2.6});for(let k=1;k<6;k++)el('path',{d,fill:'none',stroke:'#d9ab4e','stroke-width':1,opacity:.42-.055*k,transform:`translate(${cx} ${cy}) scale(${1-k*.15}) translate(${-cx} ${-cy})`})}
+const paths=lakes.map(l=>new Path2D(l[0])),cx=document.createElement('canvas').getContext('2d');
+const dist=(x,y)=>{let m=1e9;for(let i=0;i<=60;i++){const p=at(i/60);m=Math.min(m,Math.hypot(p[0]-x,p[1]-y))}return m};
+const roads=['M0 640C220 600 420 580 610 585S820 660 860 700','M560 1040C600 860 660 700 720 560S900 300 1060 240','M0 330C160 350 300 380 380 360S560 380 700 450 860 470 930 520','M250 1040C260 860 300 700 330 560S330 380 420 300','M1120 640C1180 640 1240 620 1300 600'];
+for(const d of roads){el('path',{d,fill:'none',stroke:'#0e2d32','stroke-width':15,opacity:.75});el('path',{d,fill:'none',stroke:'#a98744','stroke-width':1.4,'stroke-dasharray':'2 9','stroke-linecap':'round',opacity:.8})}
+const g=el('g',{fill:'none','stroke-linejoin':'round','stroke-linecap':'round'});
+for(let y=18;y<1000;y+=25)for(let x=8+(y%2)*15;x<1600;x+=35){const X=x+R()*15-7,Y=y+R()*9-4;if(dist(X,Y)<92||paths.some(p=>{for(const[a,b]of[[0,0],[20,8],[-20,8],[0,-16],[0,20]])if(cx.isPointInPath(p,X+a,Y+b))return 1}))continue;
+if(P.some(p=>Math.hypot(p.x*16-X,(p.y*10-Y)*.95)<(p.pearl?48:92)))continue;const far=X>1400,q=R();if(far&&q<.55){for(let k=0;k<3;k++)el('path',{d:`M${X+k*7} ${Y+8}q3 -9 7 -12`,stroke:'#2f6562','stroke-width':1.6},g);continue}
+if(q<.16){el('path',{d:`M${X} ${Y+10}v-7m-7 0a7 8 0 1 1 14 0z`,stroke:'#3d7a63',fill:'#1f5349','stroke-width':1.4},g);continue}
+const w=11+R()*7,h=6+R()*4,b=6+R()*8,gold=R()<.035;el('path',{d:`M${X-w*.8} ${Y}v${b}h${w*1.6}v${-b}M${X-w-2} ${Y-1}q3 1 5 -2L${X-w*.45} ${Y-h}h${w*.9}L${X+w-3} ${Y-3}q2 3 5 2z`,stroke:gold?'#d9ab4e':'#3f7a75',fill:gold?'#3b4a35':'#1a484a','stroke-width':1.3,opacity:.55+.45*R()},g)}
+for(const[x,y,a,b]of[[532,128,'Hồ Tây','West Lake'],[1376,500,'Sông Hồng','Red River']]){const t=el('text',{x,y,'text-anchor':'middle',fill:'#eef0e2',opacity:.75,'font-size':21,'font-style':'italic','font-family':'Palatino Linotype, serif',class:'wl'});t.dataset.vi=a;t.dataset.en=b}
+const n=el('g',{transform:'translate(1515 800)',fill:'none',stroke:'#d9ab4e','stroke-width':2});el('circle',{r:30},n);el('path',{d:'M0 -24L7 6 0 0 -7 6Z',fill:'#d9ab4e'},n);const tx=el('text',{y:52,'text-anchor':'middle',fill:'#d9ab4e',stroke:'none','font-size':17,'font-family':'Palatino Linotype, serif',id:'north'},n)})();
+const board=$('board');P.forEach((p,i)=>{const b=document.createElement('button');b.className='spot'+(p.pearl?' pearl':'');b.style.left=p.x+'%';b.style.top=p.y+'%';b.innerHTML=`<span class="ring"><img src="media/${p.id}-thumb.jpg" alt=""></span><b></b>`;b.onclick=()=>open(i,b);board.appendChild(b);p.el=b});
+const H={turtle:7,thehuc:4.5,pen:5,cathedral:7,khuevan:13,onepillar:9,oldquarter:10,longbien:12,skyline:3,dragon:6},dr=$('drone'),DP=window.DRONE;
+if(DP){P.forEach((p,i)=>{const b=document.createElement('button');b.className='pin'+(p.pearl?(DP.dragon?' pearl live':' pearl'):'');b.style.setProperty('--h',(H[p.id]||7)+'vh');b.innerHTML='<span></span>'+(p.pearl?'<i></i>':'');b.onclick=()=>open(i,b);$('pins').appendChild(b);p.pin=b});
+dr.onplaying=()=>{$('dposter').style.visibility='hidden'};try{aloft=localStorage.getItem('hn-view')!='map'}catch(e){aloft=true}}else $('view').hidden=true;
+function place(){if(aloft&&cur<0&&DP){const W=innerWidth,Hh=innerHeight,w=Math.max(W,Hh*(DP.a||16/9)),h=w/(DP.a||16/9),ox=(W-w)*.08,oy=(Hh-h)/2,n=DP.n/DP.step,f=(dr.readyState>1?dr.currentTime*DP.fps/DP.step:0)%n,a=Math.floor(f),u=f-a;for(const p of P){const q=DP.pins[p.id];if(!q)continue;const A=q[a%n],B=q[(a+1)%n],x=p.pearl?ox+w*(A[0]+(B[0]-A[0])*u):Math.min(W-16,Math.max(16,ox+w*(A[0]+(B[0]-A[0])*u))),y=oy+h*(A[1]+(B[1]-A[1])*u),e=p.pin,half=e.firstChild.offsetWidth/2+12;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.style.visibility=x<-20||x>W+20?'hidden':'visible';e.firstChild.style.left=(Math.max(half-x,0)+Math.min(W-half-x,0)).toFixed(1)+'px'}}requestAnimationFrame(place)}
+const spotOf=p=>aloft&&p.pin&&innerWidth>760&&innerWidth>innerHeight?p.pin:p.el;
+const wideScreen=()=>innerWidth>760&&innerWidth>innerHeight;
+function setView(){if(DP&&aloft&&wideScreen()&&!dr.getAttribute('src'))dr.src='media/drone.mp4';document.body.classList.toggle('aloft',aloft);$('pins').inert=!aloft;board.inert=aloft&&innerWidth>760&&innerWidth>innerHeight;if(aloft&&cur<0&&wideScreen())dr.play().catch(()=>{});else dr.pause()}
+$('view').onclick=()=>{aloft=!aloft;try{localStorage.setItem('hn-view',aloft?'sky':'map')}catch(e){}setView();text()};addEventListener('resize',()=>{if(cur<0)setView()});requestAnimationFrame(place);
+function text(){document.documentElement.lang=L;const u=UI[L];document.title=u.t;$('t1').textContent=u.t;$('t2').textContent=u.s;$('close').textContent=touring?u.stop:u.close;$('tour').textContent=u.tour;$('cr').textContent=u.cr;$('crt').textContent=u.crt;$('view').textContent=aloft?u.map:u.sky;document.querySelectorAll('.wl').forEach(t=>t.textContent=t.dataset[L]);$('north').textContent=L=='vi'?'Bắc':'North';P.forEach(p=>{p.el.querySelector('b').textContent=p[L][0];if(p.pin)p.pin.firstChild.textContent=p[L][0]});document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==L));label();if(cur>=0)card()}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('hn-lang',L)}catch(e){}text()});
+let snd=true;try{snd=localStorage.getItem('hn-sound')!='0'}catch(e){}
+const AMB={turtle:'night',thehuc:'night',khuevan:'night',dragon:'birds',pen:'birds',onepillar:'birds',oldquarter:'street',skyline:'street',cathedral:'bells',longbien:'train'};
+const track=(src,over)=>{const m=[0,1].map(()=>{const a=new Audio(src);a.preload='auto';a.volume=0;return a});let on=0,k=0,goal=0,lvl=0,live=false;return{to(v){goal=v},tick(dt){lvl+=Math.sign(goal-lvl)*Math.min(Math.abs(goal-lvl),dt*.32);
+if(goal>0&&!live&&!m[on].error){live=true;k=1;m[on].play().catch(()=>{live=false})}if(!live)return;const a=m[on],b=m[1-on],left=(a.duration||1e9)-a.currentTime;if(left<over&&b.paused){b.currentTime=0;b.play().catch(()=>{});k=0;on=1-on}k=Math.min(1,k+dt/over);const cl=x=>Math.max(0,Math.min(1,x));m[on].volume=cl(lvl*Math.sqrt(k));m[1-on].volume=cl(lvl*Math.sqrt(1-k));if(k>=1&&!m[1-on].paused&&m[1-on].currentTime>over)m[1-on].pause();if(goal==0&&lvl<.002){m.forEach(x=>x.pause());live=false}}}};
+const CH='Chopin',MU={turtle:['Dạ khúc cho thanh gươm đã trả','Nocturne for a returned sword',''],thehuc:['Dạ khúc Mi giáng trưởng, Op. 9 số 2','Nocturne in E-flat, Op. 9 No. 2',CH],oldquarter:['Dạ khúc Đô thăng thứ, di cảo','Nocturne in C-sharp minor, Op. posth.',CH],onepillar:['Khúc hát ru, Op. 57','Berceuse, Op. 57',CH],khuevan:['Sao Khuê','Star of literature',''],longbien:['Khúc dạo đầu “Giọt mưa”, Op. 28 số 15','“Raindrop” Prelude, Op. 28 No. 15',CH],pen:['Khúc dạo đầu La trưởng, Op. 28 số 7','Prelude in A major, Op. 28 No. 7',CH],cathedral:['Khúc dạo đầu Đô thứ, Op. 28 số 20','Prelude in C minor, Op. 28 No. 20',CH],skyline:['Dạ khúc phố đêm','City nocturne',''],dragon:['Polonaise “Anh hùng”, Op. 53','“Heroic” Polonaise, Op. 53',CH]},LIST=Object.keys(MU);
+const music={els:[],now:null,goal:0,fails:0,play(id){if(this.now&&this.now.id==id)return;const a=new Audio(`media/music-${id}.mp3`);const o={id,a,l:0};a.volume=0;a.onended=()=>{if(this.now==o)this.next()};a.onerror=()=>{if(this.now==o&&++this.fails<LIST.length)this.next();else if(this.fails>=LIST.length)show()};a.onplaying=()=>{this.fails=0;show()};this.els.push(o);this.now=o;if(this.goal>0)a.play().catch(()=>{});show()},
+next(){const i=this.now?LIST.indexOf(this.now.id):-1;this.play(LIST[(i+1)%LIST.length])},to(v){const was=this.goal;this.goal=v;if(!was&&v&&this.now)this.now.a.play().catch(()=>{})},
+tick(dt){this.els=this.els.filter(o=>{const g=o==this.now?this.goal:0;o.l+=Math.sign(g-o.l)*Math.min(Math.abs(g-o.l),dt*(o==this.now?.34:.28));o.a.volume=Math.max(0,Math.min(1,o.l));if(o.l<.002&&g==0){o.a.pause();return o==this.now}return true})}};
+function show(){const m=music.now&&MU[music.now.id],ok=started&&snd&&m&&music.fails<LIST.length;$('now').textContent=ok?m[L=='vi'?0:1]+(m[2]?', '+m[2]:''):'';$('skip').hidden=!ok}
+const T={};let started=false,last=0;
+function mix(){if(!started)return;if(!music.now)music.play(cur<0?LIST[0]:P[cur].mu||P[cur].id);else if(cur>=0)music.play(P[cur].mu||P[cur].id);music.to(snd?(cur<0?.72:.60):0);show();const w=snd&&cur>=0?AMB[P[cur].id]:'';if(w&&!T[w])T[w]=track(`media/amb-${w}.mp3`,3);for(const k in T)T[k].to(k==w?.45:0)}
+setInterval(()=>{const n=performance.now(),dt=Math.min(.3,(n-last)/1e3);last=n;for(const k in T)T[k].tick(dt);music.tick(dt)},60);
+let woke=false;const wakeSound=e=>{if(!started){started=true;woke=!!(e&&e.target&&e.target.id=='sound');if(woke)snd=true;mix();label()}else if(snd&&music.now&&music.now.a.paused&&music.goal>0)music.now.a.play().catch(()=>{})};['click','keydown'].forEach(e=>addEventListener(e,wakeSound,{capture:true}));
+$('skip').onclick=()=>music.next();$('sound').onclick=()=>{if(woke){woke=false;try{localStorage.setItem('hn-sound','1')}catch(e){}return}snd=!snd;try{localStorage.setItem('hn-sound',snd?'1':'0')}catch(e){}label();mix()};
+function label(){const b=$('sound');const live=snd&&started;b.textContent=live?UI[L].on:UI[L].off;b.setAttribute('aria-pressed',live);$('skip').textContent=UI[L].skip;show()}
+document.addEventListener('visibilitychange',()=>{if(!started)return;if(document.hidden){for(const k in T)T[k].to(0)}else mix()});
+const vid=$('vid'),still=$('still'),stage=$('stage');
+function card(){const p=P[cur],[t,f,b,note]=p[L],u=UI[L];$('ct').textContent=t;$('cf').innerHTML=f.map(([a,c])=>`<div><dt>${a}</dt><dd>${c}</dd></div>`).join('');$('cb').innerHTML=b.map(x=>`<p>${x}</p>`).join('')+(note?`<p class="note">${note}</p>`:'');
+const a=$('acts');a.innerHTML='';const add=(tx,on,fn)=>{const x=document.createElement('button');x.textContent=tx;x.setAttribute('aria-pressed',on);x.onclick=fn;a.appendChild(x)};
+if(!p.nofilm)add(u.film,mode=='film',film);for(let i=1;i<=p.n;i++)add(p.n>1?u.still+' '+i:u.still,mode==i,()=>pic(i));
+const N=P.length;$('prev').textContent=P[(cur+N-1)%N][L][0];$('next').textContent=P[(cur+1)%N][L][0]}
+function pic(i,keep){mode=i;stage.classList.remove('tall');vid.pause();still.classList.remove('drift');still.src=`media/${P[cur].id}-${i}.jpg`;still.alt=P[cur][L][0];void still.offsetWidth;still.classList.add('on','drift');$('back').src=still.src;card()}
+function film(){const p=P[cur];mode='film';stage.classList.toggle('tall',!!p.tall&&!wideScreen());still.classList.remove('on','drift');vid.poster=`media/${p.id}-1.jpg`;$('back').src=vid.poster;const f=p.id+(p.tall&&!wideScreen()?'-tall':'');if(!vid.src.endsWith('/'+f+'.mp4'))vid.src=`media/${f}.mp4`;vid.currentTime=0;const q=vid.play();if(q)q.catch(()=>{});card()}
+vid.onerror=()=>{if(cur<0||!vid.getAttribute('src'))return;P[cur].nofilm=1;pic(1);plan()};vid.addEventListener('playing',()=>{if(touring)plan()});vid.addEventListener('loadeddata',()=>{try{const c=document.createElement('canvas');c.width=96;c.height=54;c.getContext('2d').drawImage(vid,0,0,96,54);$('back').src=c.toDataURL('image/jpeg',.8)}catch(e){}});
+function plan(){clearTimeout(tourT);if(!touring||cur<0)return;const p=P[cur],wait=Math.max(3500,(p.nofilm?15000:p.wait||(p.id=='turtle'?19500:17000))-(performance.now()-shown));tourT=setTimeout(()=>{if(!touring)return;if(cur==P.length-1)shut();else go(1)},wait)}
+function load(){shown=performance.now();clearTimeout(tourT);mix();const p=P[cur];p.el.classList.add('seen');p.pin&&p.pin.classList.add('seen');still.classList.remove('on','drift');if(p.nofilm){pic(1);plan()}else film()}
+function open(i,b){const r=b.getBoundingClientRect();stage.style.setProperty('--x',r.left+r.width/2+'px');stage.style.setProperty('--y',r.top+r.width/2+'px');if(b.classList.contains('pin')){const l=$('lens');l.style.transformOrigin=r.left+'px '+r.top+'px';l.style.transform='scale(2.6)';$('pins').style.opacity=0}dr.pause();cur=i;stage.inert=false;board.inert=true;stage.classList.add('open');load();$('close').focus({preventScroll:true});wake();history.replaceState(null,'','#'+P[i].id)}
+function endTour(){touring=false;clearTimeout(tourT);$('close').textContent=UI[L].close}
+function shut(){endTour();const p=P[cur],se=spotOf(p);$('lens').style.transform='';$('pins').style.opacity='';const r=se.getBoundingClientRect();stage.style.setProperty('--x',r.left+r.width/2+'px');stage.style.setProperty('--y',r.top+r.width/2+'px');stage.classList.remove('open','quiet');stage.inert=true;vid.pause();clearTimeout(timer);cur=-1;mix();setView();se.focus({preventScroll:true});history.replaceState(null,'','#')}
+const go=d=>{cur=(cur+d+P.length)%P.length;load();history.replaceState(null,'','#'+P[cur].id)};
+$('close').onclick=shut;$('prev').onclick=()=>{endTour();go(-1)};$('next').onclick=()=>{endTour();go(1)};$('acts').addEventListener('click',endTour,true);
+$('tour').onclick=()=>{touring=true;$('close').textContent=UI[L].stop;open(0,spotOf(P[0]))};
+addEventListener('keydown',e=>{if(cur<0)return;wake();if(e.key=='Escape')shut();if(e.key=='ArrowRight'){endTour();go(1)}if(e.key=='ArrowLeft'){endTour();go(-1)}});
+function wake(){stage.classList.remove('quiet');clearTimeout(timer);timer=setTimeout(()=>{if(cur>=0&&mode=='film'&&!vid.paused&&!stage.querySelector('.card').matches(':hover'))stage.classList.add('quiet')},cur>=0&&P[cur].id=='turtle'?6500:9000)}
+['pointermove','pointerdown','touchstart'].forEach(e=>stage.addEventListener(e,wake,{passive:true}));
+text();setView();const h=P.findIndex(p=>'#'+p.id==location.hash);if(h>=0)requestAnimationFrame(()=>open(h,spotOf(P[h])));
+</script>
+</body>
+</html>
